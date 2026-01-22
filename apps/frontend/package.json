@@ -1,0 +1,36 @@
+{
+    "name": "@taskflow/frontend",
+    "version": "0.0.1",
+    "description": "TaskFlow Frontend SPA",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vue-tsc --noEmit && vite build",
+        "preview": "vite preview",
+        "typecheck": "vue-tsc --noEmit",
+        "test:unit": "vitest run --passWithNoTests",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "@taskflow/shared": "workspace:*",
+        "@vueuse/core": "^10.7.2",
+        "axios": "^1.6.5",
+        "date-fns": "^3.2.0",
+        "pinia": "^2.1.7",
+        "vue": "^3.4.15",
+        "vue-router": "^4.2.5",
+        "vuedraggable": "^4.1.0"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^5.0.3",
+        "@vue/test-utils": "^2.4.4",
+        "autoprefixer": "^10.4.17",
+        "postcss": "^8.4.33",
+        "tailwindcss": "^3.4.1",
+        "typescript": "^5.3.3",
+        "vite": "^5.0.12",
+        "vitest": "^1.2.0",
+        "vue-tsc": "^1.8.27"
+    },
+    "license": "MIT"
+}

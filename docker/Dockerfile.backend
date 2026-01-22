@@ -1,0 +1,52 @@
+# Backend Dockerfile
+FROM node:20-alpine AS base
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@8.15.1 --activate
+
+WORKDIR /app
+
+# Copy workspace configuration
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml* ./
+COPY apps/backend/package.json ./apps/backend/
+COPY packages/shared/package.json ./packages/shared/
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY apps/backend ./apps/backend
+COPY packages/shared ./packages/shared
+COPY tsconfig.json ./
+
+# Development stage
+FROM base AS development
+WORKDIR /app
+ENV NODE_ENV=development
+EXPOSE 3000
+CMD ["pnpm", "dev:backend"]
+
+# Build stage
+FROM base AS build
+WORKDIR /app
+RUN pnpm -F @taskflow/shared build
+RUN pnpm -F @taskflow/backend build
+
+# Production stage
+FROM node:20-alpine AS production
+RUN corepack enable && corepack prepare pnpm@8.15.1 --activate
+
+WORKDIR /app
+
+COPY --from=build /app/package.json /app/pnpm-workspace.yaml ./
+COPY --from=build /app/apps/backend/package.json ./apps/backend/
+COPY --from=build /app/apps/backend/dist ./apps/backend/dist
+COPY --from=build /app/packages/shared/package.json ./packages/shared/
+COPY --from=build /app/packages/shared/dist ./packages/shared/dist
+
+RUN pnpm install --prod --frozen-lockfile
+
+ENV NODE_ENV=production
+EXPOSE 3000
+
+CMD ["node", "apps/backend/dist/index.js"]

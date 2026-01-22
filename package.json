@@ -1,0 +1,80 @@
+{
+  "name": "taskflow",
+  "version": "0.0.1",
+  "description": "A modern, touch-optimized, browser-based task management application",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"pnpm -F @taskflow/backend dev\" \"pnpm -F @taskflow/frontend dev\"",
+    "dev:frontend": "pnpm -F @taskflow/frontend dev",
+    "dev:backend": "pnpm -F @taskflow/backend dev",
+    "build": "pnpm -r build",
+    "build:frontend": "pnpm -F @taskflow/frontend build",
+    "build:backend": "pnpm -F @taskflow/backend build",
+    "test": "pnpm -r test",
+    "test:unit": "pnpm -r test:unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "test:bdd": "cucumber-js",
+    "test:mutation": "stryker run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --ext .ts,.tsx,.vue",
+    "lint:fix": "eslint . --ext .ts,.tsx,.vue --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm -F @taskflow/backend db:generate",
+    "db:migrate": "pnpm -F @taskflow/backend db:migrate",
+    "db:studio": "pnpm -F @taskflow/backend db:studio",
+    "docker:dev": "docker compose --profile dev up",
+    "docker:staging": "docker compose --profile staging up",
+    "docker:prod": "docker compose --profile prod up -d",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^10.3.1",
+    "@playwright/test": "^1.41.0",
+    "@stryker-mutator/core": "^8.2.0",
+    "@stryker-mutator/vitest-runner": "^8.2.0",
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "@vitest/coverage-v8": "^1.2.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-vue": "^9.20.0",
+    "husky": "^9.0.6",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.2.4",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yaml,yml}": [
+      "prettier --write"
+    ]
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.1",
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/taskflow.git"
+  },
+  "keywords": [
+    "todo",
+    "task-management",
+    "caldav",
+    "vue",
+    "typescript"
+  ]
+}

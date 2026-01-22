@@ -1,0 +1,80 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskflow-postgres
+    profiles: [dev, staging, prod]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-taskflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-taskflow}
+      POSTGRES_DB: ${POSTGRES_DB:-taskflow}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-taskflow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: taskflow-backend
+    profiles: [dev, staging, prod]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-taskflow}:${POSTGRES_PASSWORD:-taskflow}@postgres:5432/${POSTGRES_DB:-taskflow}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../apps/backend/src:/app/apps/backend/src:ro
+    command: ${BACKEND_CMD:-pnpm dev:backend}
+
+  # Frontend SPA
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: taskflow-frontend
+    profiles: [dev, staging, prod]
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ../apps/frontend/src:/app/apps/frontend/src:ro
+    command: ${FRONTEND_CMD:-pnpm dev:frontend}
+
+  # Baikal CalDAV Server (for testing)
+  baikal:
+    image: ckulka/baikal:nginx
+    container_name: taskflow-baikal
+    profiles: [caldav-test]
+    restart: unless-stopped
+    ports:
+      - "${BAIKAL_PORT:-8800}:80"
+    volumes:
+      - baikal_config:/var/www/baikal/config
+      - baikal_data:/var/www/baikal/Specific
+
+volumes:
+  postgres_data:
+    name: taskflow-postgres-data
+  baikal_config:
+    name: taskflow-baikal-config
+  baikal_data:
+    name: taskflow-baikal-data
